@@ -3,6 +3,8 @@
 Aplikasi satu halaman (POS minimarket, jasa giling padi, stok, pembelian, piutang/utang, bagi hasil, laporan)
 yang berjalan di **Cloudflare Workers + D1**. Data tersimpan di database, bukan lagi di memori browser.
 
+**Alamat aplikasi:** https://hsans-din.github.io/Semoga-Berkah/ (mengarah ke https://semoga-berkah.hsansstore.workers.dev/)
+
 ## Struktur
 - `source/original.html` — berkas asli dari pengguna (tidak diubah).
 - `tools/` — `build.py` menerapkan patch perbaikan + lapisan sinkronisasi ke berkas asli → `public/index.html` (hasil build, jangan diedit tangan).
