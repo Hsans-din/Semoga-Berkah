@@ -98,9 +98,18 @@ SYNC_JS = r"""
     }
     function nextO(){ oCounter = (oCounter + 1) % 1000; return Date.now() + oCounter/1000; }
 
+    // Token sesi cadangan: dipakai bila cookie diblokir (aplikasi dibuka di dalam halaman GitHub Pages)
+    function tokenSimpan(v){
+      try {
+        if(v === undefined) return sessionStorage.getItem('sb_tok') || localStorage.getItem('sb_tok') || '';
+        if(v){ localStorage.setItem('sb_tok', v); } else { localStorage.removeItem('sb_tok'); sessionStorage.removeItem('sb_tok'); }
+      } catch(e){ return ''; }
+    }
     async function api(path, opt){
       opt = opt || {};
       const init = { method: opt.method || 'GET', credentials: 'same-origin', headers: { 'X-SB-Request':'1' } };
+      const tok = tokenSimpan();
+      if(tok) init.headers['Authorization'] = 'Bearer ' + tok;
       if(opt.body !== undefined){ init.headers['Content-Type']='application/json'; init.body = JSON.stringify(opt.body); }
       let res;
       try { res = await fetch(path, init); }
@@ -339,6 +348,7 @@ SYNC_JS = r"""
 
     function sesiBerakhir(){
       aktif = false;
+      tokenSimpan(null);
       alert('Sesi Anda berakhir. Silakan login kembali.');
       location.reload();
     }
@@ -542,16 +552,19 @@ SYNC_JS = r"""
     async function login(username, password){
       const r = await api('/api/login', { method:'POST', body:{ username, password } });
       if(!r.ok) throw new Error(r.body.error || 'Login gagal.');
+      if(r.body.token) tokenSimpan(r.body.token);
       await masukSebagai(r.body.user, false);
     }
     async function setup(nama, username, password){
       const r = await api('/api/setup', { method:'POST', body:{ nama, username, password } });
       if(!r.ok) throw new Error(r.body.error || 'Gagal membuat akun.');
+      if(r.body.token) tokenSimpan(r.body.token);
       await masukSebagai(r.body.user, false);
     }
     async function logout(){
       try { await flush(); } catch(e){}
       try { await api('/api/logout', { method:'POST', body:{} }); } catch(e){}
+      tokenSimpan(null);
       aktif = false;
       location.reload();
     }

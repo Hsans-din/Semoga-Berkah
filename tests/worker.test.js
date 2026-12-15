@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buatServer, Klien } from './harness.js';
-import { cleanText, sanitizeDeep } from '../src/worker.js';
+import worker, { cleanText, sanitizeDeep } from '../src/worker.js';
 
 async function siapkan() {
   const { env, DB } = buatServer();
@@ -60,7 +60,7 @@ test('login: salah 401, benar 200 + cookie HttpOnly, rate limit 429', async () =
   r = await k.post('/api/login', { username: 'owner', password: 'rahasia-123' });
   assert.equal(r.status, 200);
   const sc = r.res.headers.get('Set-Cookie');
-  assert.match(sc, /HttpOnly/); assert.match(sc, /Secure/); assert.match(sc, /SameSite=Strict/);
+  assert.match(sc, /HttpOnly/); assert.match(sc, /Secure/); assert.match(sc, /SameSite=None/); assert.match(sc, /Partitioned/);
   const x = new Klien(env, '6.6.6.6');
   let kode = 0;
   for (let i = 0; i < 9; i++) kode = (await x.post('/api/login', { username: 'owner', password: 'salah-' + i })).status;
@@ -242,4 +242,19 @@ test('push terlalu banyak / record raksasa ditolak', async () => {
   assert.equal((await owner.post('/api/sync', { ops: [trx('BIG', { x: 'a'.repeat(100000) })] })).status, 413);
   assert.equal((await owner.post('/api/sync', { ops: [trx('D1'), trx('D1')] })).status, 400);
   assert.equal((await owner.post('/api/sync', { ops: [{ coll: 'semuaTransaksiPOS', uid: '../../x', base: 0, data: {} }] })).status, 400);
+});
+
+test('sesi lewat header Authorization (untuk tampilan di dalam GitHub Pages) & izin frame', async () => {
+  const { env } = buatServer();
+  const k = new Klien(env, '7.7.7.7');
+  const r = await k.req('POST', '/api/setup', { nama: 'Pak Haji', username: 'owner', password: 'rahasia-123' });
+  assert.equal(r.status, 200); assert.ok(r.json.token && r.json.token.length >= 20);
+  const tanpa = new Klien(env, '7.7.7.8');
+  assert.equal((await tanpa.req('GET', '/api/me')).status, 401);
+  const pakai = await tanpa.req('GET', '/api/me', undefined, { Authorization: 'Bearer ' + r.json.token });
+  assert.equal(pakai.status, 200); assert.equal(pakai.json.user.username, 'owner');
+  assert.equal((await tanpa.req('GET', '/api/me', undefined, { Authorization: 'Bearer salah-salah-salah-salah-salah' })).status, 401);
+  const res = await worker.fetch(new Request('https://app.test/'), env);
+  assert.match(res.headers.get('Content-Security-Policy'), /frame-ancestors 'self' https:\/\/hsans-din\.github\.io/);
+  assert.equal(res.headers.get('X-Frame-Options'), null);
 });

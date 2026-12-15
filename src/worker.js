@@ -157,7 +157,7 @@ function getCookie(req, name) {
   return null;
 }
 function sessionCookie(token, maxAgeSec) {
-  return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAgeSec}`;
+  return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=None; Partitioned; Max-Age=${maxAgeSec}`;
 }
 
 async function readJson(req) {
@@ -176,7 +176,9 @@ function validNama(n) { return typeof n === 'string' && n.trim().length >= 1 && 
 
 // ── Sesi & otorisasi ──
 async function getSessionUser(env, req) {
-  const token = getCookie(req, SESSION_COOKIE);
+  // Cookie (normal) atau header Authorization (saat dibuka di dalam halaman GitHub Pages, mis. Safari memblokir cookie pihak ketiga)
+  const auth = req.headers.get('Authorization') || '';
+  const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : getCookie(req, SESSION_COOKIE);
   if (!token || token.length < 20 || token.length > 100) return null;
   const th = await sha256Hex(token);
   const row = await env.DB.prepare(
@@ -281,7 +283,7 @@ async function apiSetup(env, req) {
   if (!res.meta || res.meta.changes !== 1) return err(409, 'Akun Owner sudah pernah dibuat. Silakan login.');
   await audit(env, username, 'setup', 'Akun Owner pertama dibuat');
   const token = await buatSesi(env, username);
-  return json({ ok: true, user: { username, nama, role: 'Owner' } }, 200, { 'Set-Cookie': sessionCookie(token, SESSION_TTL_MS / 1000) });
+  return json({ ok: true, user: { username, nama, role: 'Owner' }, token }, 200, { 'Set-Cookie': sessionCookie(token, SESSION_TTL_MS / 1000) });
 }
 
 async function apiLogin(env, req) {
@@ -301,7 +303,7 @@ async function apiLogin(env, req) {
   await resetGagal(env, keys);
   const token = await buatSesi(env, u.username);
   await audit(env, u.username, 'login', ip);
-  return json({ ok: true, user: publicUser(u) }, 200, { 'Set-Cookie': sessionCookie(token, SESSION_TTL_MS / 1000) });
+  return json({ ok: true, user: publicUser(u), token }, 200, { 'Set-Cookie': sessionCookie(token, SESSION_TTL_MS / 1000) });
 }
 
 async function apiLogout(env, req, user) {
@@ -499,7 +501,6 @@ function sanitizeMatrix(data) {
 function securityHeaders(h, isHtml) {
   h.set('X-Content-Type-Options', 'nosniff');
   h.set('Referrer-Policy', 'same-origin');
-  h.set('X-Frame-Options', 'DENY');
   h.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   h.set('Strict-Transport-Security', 'max-age=31536000');
   if (isHtml) {
@@ -510,7 +511,7 @@ function securityHeaders(h, isHtml) {
       "font-src 'self' https://fonts.gstatic.com",
       "img-src 'self' data: blob:",
       "connect-src 'self'",
-      "frame-ancestors 'none'",
+      "frame-ancestors 'self' https://hsans-din.github.io",
       "base-uri 'none'",
       "form-action 'self'",
       "object-src 'none'",
