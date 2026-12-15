@@ -1,8 +1,27 @@
 # Patch HTML/CSS: format (old, new[, jumlah_cocok])
 PATCHES_HTML = [
+  ('        <div style="display:flex;gap:8px;">\n          <input type="text" id="log-cari" placeholder="Cari aktivitas / user..." oninput="renderLogAktivitas()" style="padding:7px 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface2);font-size:13px;width:180px;">',
+   '        <div style="display:flex;gap:8px;flex-wrap:wrap;max-width:100%;">\n          <input type="text" id="log-cari" placeholder="Cari aktivitas / user..." oninput="renderLogAktivitas()" style="padding:7px 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface2);font-size:13px;flex:1 1 160px;min-width:0;width:auto;">'),
+
   # Perbaikan tampilan HP: tombol menu & nama di topbar terlihat, tanpa celah kosong
   ('</style>', """
   /* ===== Perbaikan tampilan HP ===== */
+  .row-2>*,.row-3>*,.form-grid>*,.card-grid>*,.filter-grid>*,.mod-grid>*{min-width:0;}
+  .box input,.box select,.box textarea{max-width:100%;box-sizing:border-box;}
+  @media (max-width:768px){
+    .pos-right.kosong{max-height:132px !important;overflow:hidden !important;}
+    .pos-layout:has(.pos-right.kosong) .pos-left{padding-bottom:150px;}
+    .pos-layout:has(.pos-right.kosong) .pos-produk-area{padding-bottom:150px;}
+    .pos-right{transition:max-height .25s ease;}
+  }
+  .pos-hasil-footer{flex-wrap:wrap;row-gap:4px;column-gap:6px;}
+  .pos-hasil-stok{white-space:nowrap;}
+  .pos-hasil-nama{overflow-wrap:anywhere;}
+  .pos-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:28px 20px;margin:4px 0 0;
+    color:var(--muted);background:var(--surface);border:1.5px dashed var(--line);border-radius:16px;}
+  .pos-empty-ic{font-size:28px;margin-bottom:8px;line-height:1;}
+  .pos-empty-t{font-weight:700;font-size:14px;color:var(--ink);}
+  .pos-empty-s{font-size:12.5px;margin-top:4px;max-width:260px;}
   #login-screen{overflow-y:auto;-webkit-overflow-scrolling:touch;align-items:flex-start;}
   #login-screen .login-card{margin:auto;padding-top:24px;padding-bottom:24px;}
   #login-screen{padding:max(12px,env(safe-area-inset-top)) 14px 24px;box-sizing:border-box;}

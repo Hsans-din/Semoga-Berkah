@@ -117,11 +117,13 @@ SYNC_JS = r"""
         chip = document.createElement('div');
         chip.id = 'sync-status';
         chip.setAttribute('role','status');
-        chip.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:7000;padding:5px 11px;border-radius:100px;font-size:11.5px;font-weight:700;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);pointer-events:none;display:none;';
+        chip.style.cssText = 'position:fixed;left:12px;bottom:max(12px, env(safe-area-inset-bottom));z-index:7000;padding:5px 11px;border-radius:100px;font-size:11.5px;font-weight:700;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);pointer-events:none;display:none;';
         document.body.appendChild(chip);
       }
       if(!aktif){ chip.style.display='none'; return; }
-      chip.style.display = 'block';
+      clearTimeout(setStatus._t);
+      chip.style.display = 'block'; chip.style.opacity = '1'; chip.style.transition = 'opacity .4s';
+      if(kind === 'ok') setStatus._t = setTimeout(()=>{ chip.style.opacity = '0'; setTimeout(()=>{ if(chip.style.opacity==='0') chip.style.display='none'; }, 450); }, 2200);
       const warna = { ok:'var(--green)', saving:'var(--muted)', error:'var(--red)' }[kind] || 'var(--muted)';
       chip.style.color = warna;
       chip.textContent = text;
@@ -402,14 +404,74 @@ SYNC_JS = r"""
       const a = document.activeElement;
       return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
     }
+
+    // Gambar ulang semua tampilan dari data terbaru (dipakai setelah login, sinkron, dan pindah menu)
+    const RENDER = [
+      ['renderRiwayatTable', ()=>renderRiwayatTable()],
+      ['renderPiutangTable', ()=>renderPiutangTable()],
+      ['renderRiwayatPembayaran', ()=>renderRiwayatPembayaran()],
+      ['renderKaryawanHariIniList', ()=>renderKaryawanHariIniList()],
+      ['onBagiHasilPeriodeChange', ()=>onBagiHasilPeriodeChange()],
+      ['updateShHargaDisplay', ()=>updateShHargaDisplay()],
+      ['renderSekamHalus', ()=>renderSekamHalus()],
+      ['renderSekamKasar', ()=>renderSekamKasar()],
+      ['updateBrHargaDisplay', ()=>updateBrHargaDisplay()],
+      ['renderBeras', ()=>renderBeras()],
+      ['renderGilingSummary', ()=>renderGilingSummary()],
+      ['renderAntrian', ()=>renderAntrian()],
+      ['renderTabelPermission', ()=>renderTabelPermission()],
+      ['renderTabelUser', ()=>renderTabelUser()],
+      ['renderUserStats', ()=>renderUserStats()],
+      ['renderMasterBarang', ()=>renderMasterBarang()],
+      ['renderMasterKategoriSatuan', ()=>renderMasterKategoriSatuan()],
+      ['renderKelolaMasterKS', ()=>renderKelolaMasterKS()],
+      ['renderPengeluaran', ()=>renderPengeluaran()],
+      ['renderPengeluaranStats', ()=>renderPengeluaranStats()],
+      ['renderKeranjangPOS', ()=>renderKeranjangPOS()],
+      ['renderHoldList', ()=>renderHoldList()],
+      ['renderRiwayatPOS', ()=>renderRiwayatPOS()],
+      ['renderRiwayatShift', ()=>renderRiwayatShift()],
+      ['renderShiftPanel', ()=>renderShiftPanel()],
+      ['renderPosShiftBanner', ()=>renderPosShiftBanner()],
+      ['posUpdateShiftChip', ()=>posUpdateShiftChip()],
+      ['renderLapPenjualan', ()=>renderLapPenjualan()],
+      ['renderLaporanProduk', ()=>renderLaporanProduk()],
+      ['renderStockOpname', ()=>renderStockOpname()],
+      ['renderRiwayatOpname', ()=>renderRiwayatOpname()],
+      ['renderStokLog', ()=>renderStokLog()],
+      ['renderSupplier', ()=>renderSupplier()],
+      ['updatePbSupplierDropdown', ()=>updatePbSupplierDropdown()],
+      ['renderKeranjangPembelian', ()=>renderKeranjangPembelian()],
+      ['renderRiwayatPembelian', ()=>renderRiwayatPembelian()],
+      ['renderUtangSupplier', ()=>renderUtangSupplier()],
+      ['renderReorderAlert', ()=>renderReorderAlert()],
+      ['renderArusKas', ()=>renderArusKas()],
+      ['renderLogAktivitas', ()=>renderLogAktivitas()],
+      ['renderRiwayatHarga', ()=>renderRiwayatHarga()],
+      ['updateMasterBarangDatalist', ()=>updateMasterBarangDatalist()],
+      ['updateKaryawanNamaDatalist', ()=>updateKaryawanNamaDatalist()],
+      ['updateDashboardStok', ()=>updateDashboardStok()],
+      ['renderDashHero', ()=>renderDashHero()],
+      ['hitungDashboardStats', ()=>hitungDashboardStats()],
+      ['hitungBagiHasil', ()=>hitungBagiHasil()],
+      ['updateNotifikasi', ()=>updateNotifikasi()]];
+    function renderSemua(){
+      RENDER.forEach(([n, f])=>{ try { f(); } catch(e){ if(!(e instanceof ReferenceError)) console.warn('render', n, e); } });
+      try {
+        posBangunKategori();
+        const q = (document.getElementById('pos-scan-input') || {}).value || '';
+        const kat = typeof _posKategoriAktif === 'string' ? _posKategoriAktif : '';
+        const base = kat === '' ? masterBarang : masterBarang.filter(b=>b.kategori === kat);
+        tampilkanHasilCariPOS(q.trim() ? cariBarang(q.trim()) : base);
+      } catch(e){ console.warn('render pos', e); }
+      if(window.rapikanGrid) setTimeout(window.rapikanGrid, 50);
+    }
     function refreshUI(tunda){
       if(adaModalTerbuka()){ pendingRefresh = true; return; }
       pendingRefresh = false;
       try {
-        const a = document.querySelector('.nav-item.active');
-        if(a){ a.classList.remove('active'); a.click(); }
-        if(typeof updateNotifikasi === 'function') updateNotifikasi();
-        terapkanJadwalHarga(); renderRiwayatHarga();
+        terapkanJadwalHarga();
+        renderSemua();
       } catch(e){ console.error(e); }
     }
 
@@ -455,8 +517,9 @@ SYNC_JS = r"""
     async function masukSebagai(user, otomatis){
       currentUser = { username:user.username, nama:user.nama || user.username, role:user.role };
       await pullAll(true);
-      try { terapkanJadwalHarga(); renderRiwayatHarga(); } catch(e){ console.error(e); }
+      try { terapkanJadwalHarga(); } catch(e){ console.error(e); }
       if(user.role === 'Owner'){ try { await muatUser(); } catch(e){} }
+      renderSemua();
       const loginScreen = document.getElementById('login-screen');
       loginScreen.classList.add('fade-out');
       setTimeout(()=>{ loginScreen.style.display = 'none'; }, 360);
@@ -508,7 +571,50 @@ SYNC_JS = r"""
       return r.body;
     }
 
-    return { start, login, setup, logout, flush, touch, muatUser, userApi, pullAll, diff, api, _snap:()=>snap };
+    return { renderSemua, start, login, setup, logout, flush, touch, muatUser, userApi, pullAll, diff, api, _snap:()=>snap };
   })();
   window.SB = SB;
+
+  /* ===== Tata letak rapi: baris terakhir grid selalu penuh (tanpa celah kosong) ===== */
+  (function(){
+    const SEL = '.card-grid,.form-grid,.filter-grid,.row-2,.row-3,.mod-grid';
+    let rapikan = function(){
+      document.querySelectorAll(SEL).forEach(g=>{
+        g.querySelectorAll(':scope > [data-rapi]').forEach(k=>{ k.style.gridColumn = ''; k.removeAttribute('data-rapi'); });
+        if(!g.offsetParent && getComputedStyle(g).position !== 'fixed') return;
+        const kids = [...g.children].filter(k=>{
+          const cs = getComputedStyle(k);
+          return cs.display !== 'none' && cs.position !== 'absolute' && cs.position !== 'fixed';
+        });
+        if(kids.length < 2) return;
+        if(kids.some(k=>k.style.gridColumn || getComputedStyle(k).gridColumnStart.indexOf('span') === 0)) return;
+        const cols = getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length;
+        if(cols < 2) return;
+        const sisa = kids.length % cols;
+        if(sisa === 0) return;
+        const last = kids[kids.length - 1];
+        last.style.gridColumn = 'span ' + (cols - sisa + 1);
+        last.setAttribute('data-rapi', '1');
+      });
+    };
+    let t = 0;
+    const jadwal = ()=>{ cancelAnimationFrame(t); t = requestAnimationFrame(()=>rapikan()); };
+    window.addEventListener('resize', jadwal);
+    const beruntun = ()=>{ [60, 350, 800].forEach(ms=>setTimeout(jadwal, ms)); };
+    document.addEventListener('click', beruntun, true);
+    document.addEventListener('change', beruntun, true);
+    if(window.ResizeObserver){
+      const ro = new ResizeObserver(jadwal);
+      const amati = ()=>document.querySelectorAll(SEL).forEach(g=>{ if(!g.__ro){ g.__ro = 1; ro.observe(g); } });
+      amati(); setInterval(amati, 3000);
+    }
+    const mo = new MutationObserver(muts=>{
+      if(muts.some(m=>m.target && m.target.closest && m.target.closest(SEL))) jadwal();
+    });
+    mo.observe(document.documentElement, { childList:true, subtree:true, attributes:true, attributeFilter:['style','class'] });
+    const asli = rapikan;
+    rapikan = function(){ asli(); mo.takeRecords(); };
+    window.rapikanGrid = ()=>rapikan();
+    jadwal();
+  })();
 """

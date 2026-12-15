@@ -137,4 +137,30 @@ PATCHES_JS6 = [
       };""", """        sisaSetelah: t.sisa, total: t.total, lunas: t.sisa <= 0,
         oleh: currentUser ? currentUser.username : ''
       };"""),
+
+  # --- POS: empty state ringkas di atas, dengan tombol ke Master Barang (tanpa ruang kosong besar) ---
+  ("""      el.innerHTML = '<div style="text-align:center;padding:48px 20px;color:var(--muted);">' +
+        '<div style="font-size:32px;margin-bottom:12px;">📦</div>' +
+        '<div style="font-weight:700;font-size:14px;">Belum ada produk</div>' +
+        '<div style="font-size:12px;margin-top:4px;">Tambah produk di menu Master Data Barang</div></div>';""",
+   """      const adaBarang = masterBarang.length > 0;
+      el.innerHTML = '<div class="pos-empty">' +
+        '<div class="pos-empty-ic">' + (adaBarang ? '🔍' : '📦') + '</div>' +
+        '<div class="pos-empty-t">' + (adaBarang ? 'Produk tidak ditemukan' : 'Belum ada produk') + '</div>' +
+        '<div class="pos-empty-s">' + (adaBarang ? 'Coba kata kunci atau kategori lain.' : 'Tambahkan produk dulu di Master Data Barang.') + '</div>' +
+        (!adaBarang && bolehAkses('masterbarang') ? '<button class="btn" style="margin-top:12px;" onclick="navigateTo(\\'masterbarang\\')">+ Tambah Barang</button>' : '') +
+        '</div>';"""),
+
+  # --- POS HP: lembar keranjang menciut saat kosong agar katalog tidak tertutup ---
+  ("""  function renderKeranjangPOS(){
+    const modeHarga = getVal('pos-mode-harga');""", """  function renderKeranjangPOS(){
+    const _pr = document.querySelector('.pos-right');
+    if(_pr) _pr.classList.toggle('kosong', keranjangPOS.length === 0);
+    const modeHarga = getVal('pos-mode-harga');"""),
+
+  # --- Pindah menu: gambar ulang dari data terbaru (data server tampil setelah login/sinkron) ---
+  ("""        item.classList.add('active');
+        bukaGrupUntukTab(item.dataset.tab);""", """        item.classList.add('active');
+        try { if(window.SB && SB.renderSemua) SB.renderSemua(); } catch(e){ console.warn(e); }
+        bukaGrupUntukTab(item.dataset.tab);"""),
 ]

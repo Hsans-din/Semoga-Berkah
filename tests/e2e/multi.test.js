@@ -80,3 +80,16 @@ test('izin klien selaras dengan server (TULIS_COLL / TULIS_KV)', async () => {
   assert.ok(src.includes('COLL_PERMS') && src.includes('KV_PERMS'));
   a.close();
 });
+
+test('tampilan: data server langsung tampil di tabel & katalog POS setelah login di perangkat lain', async () => {
+  const { env } = buatServer();
+  const o = await masukOwner(env);
+  o.ev("masterBarang.push({barcode:'T1',nama:'Teh Botol',kategori:'Minuman',satuan:'Pcs',stok:12,stokMin:2,hpp:3000,jual1:4000,jual2:3900})");
+  await o.w.SB.flush(); await sleep(300);
+  const cookie = o.getCookie(); o.close();
+  const b = await boot(env, { cookie }); await sleep(1200);
+  assert.ok(b.$('panel-masterbarang').textContent.includes('Teh Botol'), 'tabel master barang terisi');
+  assert.ok(b.$('pos-hasil-cari').textContent.includes('Teh Botol'), 'katalog POS terisi');
+  assert.deepEqual(b.errors, []);
+  b.close();
+});
