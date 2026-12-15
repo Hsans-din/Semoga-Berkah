@@ -1,0 +1,19 @@
+{
+  "name": "semoga-berkah",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Giling Padi Semoga Berkah — manajemen operasional (Cloudflare Workers + D1)",
+  "type": "module",
+  "scripts": {
+    "build": "python3 tools/build.py",
+    "test": "node --test --test-force-exit tests/*.test.js tests/e2e/*.test.js",
+    "dev": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler d1 migrations apply DB --remote && wrangler deploy"
+  },
+  "devDependencies": {
+    "acorn": "^8.14.0",
+    "eslint": "^8.57.0",
+    "jsdom": "^24.1.0",
+    "wrangler": "^4.0.0"
+  }
+}
