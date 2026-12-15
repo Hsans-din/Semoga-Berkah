@@ -7,6 +7,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Giling Padi — Manajemen Operasional</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -181,8 +185,9 @@
     border-bottom:1px solid rgba(255,255,255,.07);
     margin-bottom:14px;
   }
+  .login-brand-icon img,.brand-icon img{width:100%;height:100%;display:block;border-radius:inherit;}
   .brand-icon{
-    width:36px;height:36px;border-radius:10px;flex-shrink:0;
+    width:36px;height:36px;border-radius:10px;flex-shrink:0;overflow:hidden;
     background:linear-gradient(135deg,#E8A020 0%,#3D7A3A 100%);
     display:flex;align-items:center;justify-content:center;font-size:17px;
     box-shadow:0 4px 12px rgba(0,0,0,.25);
@@ -1467,6 +1472,26 @@
   .mod-ic{width:42px;height:42px;border-radius:13px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:10px;}
   .mod-tile b{display:block;font-size:13.5px;color:var(--ink);} .mod-tile small{font-size:11.5px;color:var(--muted);}
   @media(max-width:768px){.hero-search{margin-right:0;width:100%;}}
+
+  /* ===== Perbaikan tampilan HP ===== */
+  #login-screen{overflow-y:auto;-webkit-overflow-scrolling:touch;align-items:flex-start;}
+  #login-screen .login-card{margin:auto;padding-top:24px;padding-bottom:24px;}
+  #login-screen{padding:max(12px,env(safe-area-inset-top)) 14px 24px;box-sizing:border-box;}
+  .mobile-topbar-brand{display:flex;align-items:center;gap:8px;color:var(--ink);}
+  .mobile-topbar-brand img{width:28px;height:28px;border-radius:8px;display:block;flex-shrink:0;}
+  .tb-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+  @media (max-width:440px){.tb-name{display:none;}}
+  .hamburger-btn{background:var(--surface3);color:var(--ink);border:1px solid var(--line);}
+  .hamburger-btn:hover,.hamburger-btn:active{background:var(--line);}
+  @media (max-width:768px){
+    /* kartu ringkasan ganjil: kartu terakhir melebar, tidak ada ruang kosong */
+    .card-grid>.stat-card:last-child:nth-child(odd),
+    .card-grid-3>.stat-card:last-child:nth-child(odd){grid-column:1/-1;}
+    /* kolom ganda dalam box jadi bertumpuk */
+    .box [style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr !important;}
+    .box{max-width:100%;}
+    img,svg{max-width:100%;}
+  }
 </style>
 <script src="/vendor/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 </head>
@@ -1477,7 +1502,7 @@
   <button class="login-theme-toggle" onclick="toggleTheme()" id="login-theme-btn" title="Ganti mode tampilan">🌙</button>
   <div class="login-card">
     <div class="login-brand">
-      <div class="login-brand-icon">🌾</div>
+      <div class="login-brand-icon"><img src="/favicon.svg" alt="Logo" width="80" height="80"></div>
       <div class="login-brand-name">Giling Padi Semoga Berkah</div>
       <div class="login-brand-sub">Sistem Manajemen Operasional</div>
     </div>
@@ -1525,7 +1550,7 @@
       <rect y="12" width="18" height="2" rx="1" fill="currentColor"/>
     </svg>
   </button>
-  <span class="mobile-topbar-brand">🌾 Giling Padi</span>
+  <span class="mobile-topbar-brand"><img src="/favicon.svg" alt="" width="28" height="28"><span class="tb-name">Giling Padi</span></span>
   <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
     <button class="pill-theme-btn" onclick="toggleTheme()" id="mobile-theme-btn" style="width:32px;height:32px;background:rgba(255,255,255,.1);">🌙</button>
   </div>
@@ -1536,7 +1561,7 @@
   <div class="sidebar-inner">
 
     <div class="brand">
-      <div class="brand-icon">🌾</div>
+      <div class="brand-icon"><img src="/favicon.svg" alt="Logo" width="36" height="36"></div>
       <div>
         <div class="brand-name">Giling Padi</div>
         <div class="brand-sub">Manajemen Operasional</div>

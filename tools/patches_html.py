@@ -1,5 +1,37 @@
 # Patch HTML/CSS: format (old, new[, jumlah_cocok])
 PATCHES_HTML = [
+  # Perbaikan tampilan HP: tombol menu & nama di topbar terlihat, tanpa celah kosong
+  ('</style>', """
+  /* ===== Perbaikan tampilan HP ===== */
+  #login-screen{overflow-y:auto;-webkit-overflow-scrolling:touch;align-items:flex-start;}
+  #login-screen .login-card{margin:auto;padding-top:24px;padding-bottom:24px;}
+  #login-screen{padding:max(12px,env(safe-area-inset-top)) 14px 24px;box-sizing:border-box;}
+  .mobile-topbar-brand{display:flex;align-items:center;gap:8px;color:var(--ink);}
+  .mobile-topbar-brand img{width:28px;height:28px;border-radius:8px;display:block;flex-shrink:0;}
+  .tb-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+  @media (max-width:440px){.tb-name{display:none;}}
+  .hamburger-btn{background:var(--surface3);color:var(--ink);border:1px solid var(--line);}
+  .hamburger-btn:hover,.hamburger-btn:active{background:var(--line);}
+  @media (max-width:768px){
+    /* kartu ringkasan ganjil: kartu terakhir melebar, tidak ada ruang kosong */
+    .card-grid>.stat-card:last-child:nth-child(odd),
+    .card-grid-3>.stat-card:last-child:nth-child(odd){grid-column:1/-1;}
+    /* kolom ganda dalam box jadi bertumpuk */
+    .box [style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr !important;}
+    .box{max-width:100%;}
+    img,svg{max-width:100%;}
+  }
+</style>""", 1),
+  ('<span class="mobile-topbar-brand">🌾 Giling Padi</span>',
+   '<span class="mobile-topbar-brand"><img src="/favicon.svg" alt="" width="28" height="28"><span class="tb-name">Giling Padi</span></span>'),
+
+  # Logo: favicon + ikon layar HP, ganti emoji dengan logo SVG
+  ('<title>Giling Padi — Manajemen Operasional</title>',
+   '<title>Giling Padi — Manajemen Operasional</title>\n<link rel="icon" type="image/svg+xml" href="/favicon.svg">\n<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">\n<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n<link rel="manifest" href="/manifest.webmanifest">'),
+  ('<div class="login-brand-icon">🌾</div>', '<div class="login-brand-icon"><img src="/favicon.svg" alt="Logo" width="80" height="80"></div>'),
+  ('<div class="brand-icon">🌾</div>', '<div class="brand-icon"><img src="/favicon.svg" alt="Logo" width="36" height="36"></div>'),
+  ('  .brand-icon{\n    width:36px;height:36px;border-radius:10px;flex-shrink:0;',
+   '  .login-brand-icon img,.brand-icon img{width:100%;height:100%;display:block;border-radius:inherit;}\n  .brand-icon{\n    width:36px;height:36px;border-radius:10px;flex-shrink:0;overflow:hidden;'),
   # 1. SheetJS: pakai salinan lokal 0.20.3 (CVE pada 0.18.5), bukan CDN
   ('<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>',
    '<script src="/vendor/xlsx.full.min.js" integrity="__SRI__" crossorigin="anonymous"></script>'),
